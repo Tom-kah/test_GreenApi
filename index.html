@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="">
+
+    <style>
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 100px 20px;
+      }
+
+      .wrapper {
+        display: flex;
+        gap: 100px;
+        justify-content: center;
+      }
+
+      .controls {
+        min-width: 280px;
+      }
+      .inputs {
+        display:flex;
+        flex-direction: column;
+        gap: 15px;
+        margin-bottom: 50px;
+      }
+
+      .buttons {
+        display:flex;
+        flex-direction: column;
+        gap: 25px;
+        margin-bottom: 50px;
+      }
+
+      .button{
+        padding: 10px 50px;
+      }
+
+      .messages {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 50px;
+      }
+
+      .files {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .response {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: 400px;
+      }
+
+      textarea {
+        width: 100%;
+        height: 100%;
+        box-sizing: border-box;        
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+
+    </header>
+    <main class="container">
+      <div class="wrapper">
+        <div class="controls">
+          <div class="inputs">
+            <input type="text" id="idInstance" placeholder="idInstance">
+            <input type="password" id="apiTokenInstance" placeholder="apiTokenInstance">
+            <input type="text" id="apiUrl" placeholder="apiUrl">
+          </div>
+
+          <div class="buttons">
+            <button class="button" type="button" onclick="getSettings()">getSettings</button>
+
+            <button class="button" type="button" onclick="getStateInstance()">getStateInstance</button>
+          </div>
+
+          <form class="messages">
+            <input type="number" id="chatId-message" placeholder="phone number">
+            <input type="text" id="message" placeholder="text">
+            <button class="button" type="button" onclick="sendMessage()">sendMessage</button>
+          </form>
+
+          <form class="files">
+            <input type="number" id="chatId-file" placeholder="phone number">
+            <input type="text" id="link-file" placeholder="link">
+            <button class="button" type="button" onclick="sendFileByUrl()">sendFileByUrl</button>
+          </form>
+        </div>
+
+        <div class="response">
+          <label for="response">Ответ:</label>
+          <textarea id="response" readonly></textarea>
+        </div>
+      </div>
+    </main>
+    <script>
+      async function getSettings() {
+        const idInstance = document.getElementById("idInstance").value;
+        const apiTokenInstance = document.getElementById("apiTokenInstance").value;
+        const apiUrl = document.getElementById("apiUrl").value;
+
+        const response = await fetch(`${apiUrl}/waInstance${idInstance}/getSettings/${apiTokenInstance}`, {
+          method:"GET"
+        });
+        
+        const data = await response.json();
+
+        document.getElementById("response").value = JSON.stringify(data,  null, 2);
+      }
+
+      async function getStateInstance() {
+        const idInstance = document.getElementById("idInstance").value;
+        const apiTokenInstance = document.getElementById("apiTokenInstance").value;
+        const apiUrl = document.getElementById("apiUrl").value;
+
+        const response = await fetch(`${apiUrl}/waInstance${idInstance}/getStateInstance/${apiTokenInstance}`, {
+          method:"GET"
+        });
+        
+        const data = await response.json();
+
+        document.getElementById("response").value = JSON.stringify(data,  null, 2);
+      }
+
+      async function sendMessage() {
+        const idInstance = document.getElementById("idInstance").value;
+        const apiTokenInstance = document.getElementById("apiTokenInstance").value;
+        const apiUrl = document.getElementById("apiUrl").value;
+
+        const chatId = document.getElementById("chatId-message").value + "@c.us";
+        const message = document.getElementById("message").value;
+
+        const response = await fetch(`${apiUrl}/waInstance${idInstance}/sendMessage/${apiTokenInstance}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            chatId: chatId,
+            message: message,
+          })
+        });
+        
+        const data = await response.json();
+
+        document.getElementById("response").value = JSON.stringify(data, null, 2);
+      }
+
+      async function sendFileByUrl() {
+        const idInstance = document.getElementById("idInstance").value;
+        const apiTokenInstance = document.getElementById("apiTokenInstance").value;
+        const apiUrl = document.getElementById("apiUrl").value;
+
+        const chatId = document.getElementById("chatId-file").value + "@c.us";
+        const urlFile = document.getElementById("link-file").value;
+        const fileName = urlFile.split("/").pop()
+
+        const response = await fetch(`${apiUrl}/waInstance${idInstance}/sendFileByUrl/${apiTokenInstance}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            chatId: chatId,
+            urlFile: urlFile,
+            fileName: fileName
+          })
+        });
+        
+        const data = await response.json();
+
+        document.getElementById("response").value = JSON.stringify(data, null, 2);
+      }
+
+
+    </script>
+  </body>
+</html>
